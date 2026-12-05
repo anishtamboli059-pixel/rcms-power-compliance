@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import badge, csrf, position %}
+{% block title %}My compliance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My compliance</h1><p class="muted">{{ current_user.stakeholder.name }} &middot; {{ current_user.stakeholder.category }}</p></div>
+  <a class="btn" href="{{ url_for('stakeholder.submit') }}">Submit data</a></div>
+{% if returned %}<div class="flash error" role="alert"><strong>{{ returned|length }} submission(s) returned for correction.</strong>
+  {% for s in returned %}<div>{{ s.requirement.code }} ({{ s.period }}): {{ s.remarks }} &mdash; <a href="{{ url_for('stakeholder.submit', requirement_id=s.requirement_id, period=s.period) }}">Resubmit</a></div>{% endfor %}</div>{% endif %}
+<section class="position"><h2>{{ total }} requirement{{ '' if total == 1 else 's' }} apply to you</h2>
+  {% set pct = {} %}{% for s in counts %}{% if pct.update({s: (counts[s]*100/total)|round(1) if total else 0}) %}{% endif %}{% endfor %}
+  {{ position(counts, pct, total) }}</section>
+<div class="panel table-wrap"><h2>Requirement status</h2><table>
+  <thead><tr><th>Requirement</th><th>Period</th><th>Due</th><th>Status</th><th>Why</th><th></th></tr></thead>
+  {% for r in recs %}<tr><td><strong>{{ r.requirement.code }}</strong><div class="hint">{{ r.requirement.title }}</div></td><td>{{ r.period }}</td>
+    <td class="num">{{ r.requirement.due_date.strftime('%d %b %Y') }}</td><td>{{ badge(r.status) }}</td><td class="muted">{{ r.reason }}</td>
+    <td>{% if r.status != 'Compliant' %}<a class="btn small secondary" href="{{ url_for('stakeholder.submit', requirement_id=r.requirement_id, period=r.period) }}">Submit</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No requirements have been evaluated for you yet. Ask the official to recompute statuses.</td></tr>{% endfor %}</table></div>
+{% if due %}<div class="panel"><h2>Upcoming deadlines</h2><ul style="margin:0;padding-left:1.1rem">
+  {% for r, d, days in due %}<li>{{ r.requirement.code }} &mdash; {{ d.strftime('%d %b %Y') }} <span class="muted">({{ days }} day{{ '' if days == 1 else 's' }} left)</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

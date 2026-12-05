@@ -1,0 +1,4 @@
+{"records": [
+  {"plant_id": "PLT-101", "month": "2026-09", "fuel_type": "Wind", "generation_mwh": 2210.4, "plant_load_factor": 31.5, "contact_email": "wind@greengrid.in"},
+  {"plant_id": "PLT-102", "month": "2026-09", "fuel_type": "Solar", "generation_mwh": 1980, "plant_load_factor": 24.0, "contact_email": "solar@greengrid.in"}
+]}

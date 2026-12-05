@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Submission history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Submission history</h1></div><a class="btn" href="{{ url_for('stakeholder.submit') }}">New submission</a></div>
+<div class="panel table-wrap"><table><thead><tr><th>Submitted</th><th>Requirement</th><th>Period</th><th>Mode</th><th>Records</th><th>Missing</th><th>Format errors</th><th>Review</th></tr></thead>
+  {% for s in subs %}<tr><td class="num">{{ s.submitted_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ s.requirement.code }}</td><td>{{ s.period }}</td><td>{{ s.mode }}</td>
+    <td class="num">{{ s.validation.records_read }}</td><td class="num">{{ s.validation.missing_fields }}</td><td class="num">{{ s.validation.format_errors }}</td>
+    <td><span class="badge neutral">{{ s.status }}</span>{% if s.remarks %}<div class="hint">{{ s.remarks }}</div>{% endif %}
+      {% if s.validation.issues %}<details><summary>{{ s.validation.issues|length }} issue(s)</summary><ul class="hint" style="padding-left:1rem;margin:.3rem 0">
+        {% for i in s.validation.issues[:15] %}<li>Row {{ i.row or '-' }} &middot; {{ i.column }}: {{ i.problem }}</li>{% endfor %}</ul></details>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="empty">You have not submitted anything yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

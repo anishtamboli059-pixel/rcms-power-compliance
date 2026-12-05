@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in - MoP RCMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <section class="login-side">
+    <h1>Every submission, checked against the rules.</h1>
+    <p>Send compliance data once. The system validates it, classifies it as Compliant, Pending or Non-Compliant, and keeps the Ministry's dashboard current.</p>
+  </section>
+  <section class="login-form">
+    <h2 style="font-size:1.4rem">Sign in</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" autocomplete="on">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="username">E-mail</label><input id="username" name="username" type="email" required autofocus></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="hint" style="margin-top:1rem">After 5 incorrect attempts the account is locked for 24 hours.</p>
+    </form>
+  </section>
+</div>
+</body>
+</html>

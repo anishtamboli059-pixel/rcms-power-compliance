@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_macros.html" import badge, csrf %}
+{% block title %}Review submissions{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Review submissions</h1><p class="muted">Accept, return for correction, or mark non-compliant. Your decision overrides the engine until a new submission arrives.</p></div></div>
+<form class="panel filters" method="get"><div><label for="stakeholder_id">Stakeholder</label>
+  <select id="stakeholder_id" name="stakeholder_id" onchange="this.form.submit()"><option value="">Choose a stakeholder...</option>
+  {% for s in stakeholders %}<option value="{{ s.id }}" {{ 'selected' if sid == s.id }}>{{ s.name }}</option>{% endfor %}</select></div>
+  <noscript><button class="btn" type="submit">Show</button></noscript></form>
+
+{% if sid %}
+<form method="post" class="panel">{{ csrf() }}<input type="hidden" name="stakeholder_id" value="{{ sid }}">
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Requirement</th><th>Period</th><th>Mode</th><th>Submitted</th><th>Records</th><th>Missing</th><th>Format</th><th>Compliance</th><th>Review</th></tr></thead>
+    {% for s in subs %}{% set v = s.validation %}{% set rec = status_of.get(s.id) %}
+    <tr><td><input type="checkbox" name="ids" value="{{ s.id }}" aria-label="Select submission {{ s.id }}"></td>
+      <td>{{ s.requirement.code }}</td><td>{{ s.period }}</td><td>{{ s.mode }}</td><td class="num">{{ s.submitted_at.strftime('%d %b %H:%M') }}</td>
+      <td class="num">{{ v.records_read }}</td><td class="num">{{ v.missing_fields }}</td><td class="num">{{ v.format_errors }}</td>
+      <td>{% if rec %}{{ badge(rec.status) }}<div class="hint">{{ rec.reason }}</div>{% endif %}</td>
+      <td><span class="badge neutral">{{ s.status }}</span>{% if s.remarks %}<div class="hint">{{ s.remarks }}</div>{% endif %}
+        {% if v.issues %}<details><summary>{{ v.issues|length }} issue(s)</summary><ul class="hint" style="padding-left:1rem;margin:.3rem 0">
+          {% for i in v.issues[:15] %}<li>Row {{ i.row or '-' }} &middot; {{ i.column }}: {{ i.problem }}</li>{% endfor %}</ul></details>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="10" class="empty">This stakeholder has not submitted anything yet.</td></tr>{% endfor %}
+  </table></div>
+  {% if subs %}<div class="grid-form" style="margin-top:1rem"><div style="grid-column: span 2"><label for="remarks">Remarks (required when returning)</label><input id="remarks" name="remarks" maxlength="255"></div></div>
+  <div class="actions"><button class="btn" name="action" value="accept">Accept selected</button>
+    <button class="btn secondary" name="action" value="return">Return for correction</button>
+    <button class="btn danger" name="action" value="noncompliant">Mark non-compliant</button></div>{% endif %}
+</form>
+{% endif %}
+{% endblock %}

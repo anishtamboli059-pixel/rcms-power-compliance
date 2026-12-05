@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports</h1><p class="muted">Preview here, then export the same data as PDF or Excel.</p></div>
+  <div class="actions" style="margin:0"><a class="btn secondary" href="{{ url_for('official.export_report', format='xlsx', type=kind, **qs) }}">Export Excel</a>
+  <a class="btn" href="{{ url_for('official.export_report', format='pdf', type=kind, **qs) }}">Export PDF</a></div></div>
+<form class="panel filters" method="get">
+  <div><label for="type">Report</label><select id="type" name="type">{% for k, v in labels.items() %}<option value="{{ k }}" {{ 'selected' if kind == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label for="stakeholder_id">Stakeholder</label><select id="stakeholder_id" name="stakeholder_id"><option value="">All</option>{% for s in stakeholders %}<option value="{{ s.id }}" {{ 'selected' if f.stakeholder_id == s.id }}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div><label for="requirement_id">Requirement</label><select id="requirement_id" name="requirement_id"><option value="">All</option>{% for r in requirements %}<option value="{{ r.id }}" {{ 'selected' if f.requirement_id == r.id }}>{{ r.code }}</option>{% endfor %}</select></div>
+  <div><label for="date_from">From</label><input id="date_from" type="date" name="date_from" value="{{ f.date_from and f.date_from.strftime('%Y-%m-%d') or '' }}"></div>
+  <div><label for="date_to">To</label><input id="date_to" type="date" name="date_to" value="{{ f.date_to and f.date_to.strftime('%Y-%m-%d') or '' }}"></div>
+  <div style="flex:0"><button class="btn" type="submit">Preview</button></div>
+</form>
+<div class="panel table-wrap"><h2>{{ title }} <span class="muted">({{ total }} row{{ '' if total == 1 else 's' }}{% if total > 200 %}, first 200 shown{% endif %})</span></h2>
+  <table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  {% for row in rows %}<tr>{% for v in row %}<td>{% if v in ['Compliant','Pending','Non-Compliant'] %}{{ badge(v) }}{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ headers|length }}" class="empty">No records for the selected filters.</td></tr>{% endfor %}</table></div>
+{% endblock %}

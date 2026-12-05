@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% from "_macros.html" import badge, csrf, position %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Compliance dashboard</h1><p class="muted">Live position across all stakeholders and active requirements.</p></div>
+  <div class="actions" style="margin:0">
+    <form method="post" action="{{ url_for('official.recompute') }}">{{ csrf() }}<button class="btn secondary" type="submit">Recompute statuses</button></form>
+    <a class="btn secondary" href="{{ url_for('official.export_report', type='compliance', format='xlsx', **qs) }}">Excel</a>
+    <a class="btn" href="{{ url_for('official.export_report', type='compliance', format='pdf', **qs) }}">PDF</a>
+  </div></div>
+
+<form class="panel filters" method="get">
+  <div><label for="stakeholder_id">Stakeholder</label><select id="stakeholder_id" name="stakeholder_id"><option value="">All</option>
+    {% for s in d.stakeholders %}<option value="{{ s.id }}" {{ 'selected' if f.stakeholder_id == s.id }}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div><label for="requirement_id">Requirement</label><select id="requirement_id" name="requirement_id"><option value="">All</option>
+    {% for r in d.requirements %}<option value="{{ r.id }}" {{ 'selected' if f.requirement_id == r.id }}>{{ r.code }}</option>{% endfor %}</select></div>
+  <div><label for="date_from">Due from</label><input id="date_from" type="date" name="date_from" value="{{ f.date_from and f.date_from.strftime('%Y-%m-%d') or '' }}"></div>
+  <div><label for="date_to">Due to</label><input id="date_to" type="date" name="date_to" value="{{ f.date_to and f.date_to.strftime('%Y-%m-%d') or '' }}"></div>
+  <div style="flex:0"><button class="btn" type="submit">Apply</button></div>
+</form>
+
+<section class="position" aria-label="Compliance position">
+  <h2>{{ d.total }} compliance records</h2>
+  {{ position(d.counts, d.pct, d.total) }}
+  <div class="stat-row">
+    <span><b class="num">{{ d.submissions_total }}</b> submissions received</span>
+    <span><b class="num">{{ d.stakeholders|length }}</b> stakeholders</span>
+    <span><b class="num">{{ d.pending_extensions }}</b> extension requests waiting {% if d.pending_extensions %}<a href="{{ url_for('official.extensions') }}">Review</a>{% endif %}</span>
+  </div>
+</section>
+
+<div class="grid-2">
+  <div class="panel"><h2>By requirement</h2><div class="chart-box"><canvas id="reqChart" aria-label="Status by requirement" role="img"></canvas></div></div>
+  <div class="panel"><h2>By stakeholder category</h2><div class="chart-box"><canvas id="catChart" aria-label="Status by category" role="img"></canvas></div></div>
+</div>
+
+<div class="grid-2">
+  <div class="panel table-wrap"><h2>Pending &mdash; due within 7 days</h2><table>
+    <thead><tr><th>Stakeholder</th><th>Requirement</th><th>Due</th></tr></thead>
+    {% for r in d.due_soon %}<tr><td>{{ r.stakeholder.name }}</td><td>{{ r.requirement.code }}</td><td class="num">{{ r.requirement.due_date.strftime('%d %b') }}</td></tr>
+    {% else %}<tr><td colspan="3" class="empty">Nothing due in the next 7 days.</td></tr>{% endfor %}</table></div>
+  <div class="panel table-wrap"><h2>Recent non-compliance</h2><table>
+    <thead><tr><th>Stakeholder</th><th>Requirement</th><th>Reason</th></tr></thead>
+    {% for r in d.recent_nc %}<tr><td>{{ r.stakeholder.name }}</td><td>{{ r.requirement.code }}</td><td>{{ r.reason }}</td></tr>
+    {% else %}<tr><td colspan="3" class="empty">No non-compliant records.</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script>
+  const COLORS = {"Compliant": "#1b7a4d", "Pending": "#d99a1e", "Non-Compliant": "#b3261e"};
+  function stacked(id, data, horizontal) {
+    if (!window.Chart || !data.labels.length) { document.getElementById(id).parentElement.innerHTML = '<p class="muted">No data for the selected filters.</p>'; return; }
+    new Chart(document.getElementById(id), {
+      type: "bar",
+      data: {labels: data.labels, datasets: ["Compliant", "Pending", "Non-Compliant"].map(s => ({label: s, data: data[s], backgroundColor: COLORS[s]}))},
+      options: {indexAxis: horizontal ? "y" : "x", responsive: true, maintainAspectRatio: false,
+        scales: {x: {stacked: true, ticks: {precision: 0}}, y: {stacked: true, ticks: {precision: 0}}},
+        plugins: {legend: {position: "bottom"}}}
+    });
+  }
+  stacked("reqChart", {{ d.by_requirement|tojson }}, true);
+  stacked("catChart", {{ d.by_category|tojson }}, false);
+</script>
+{% endblock %}

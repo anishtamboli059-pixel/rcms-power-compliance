@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p class="muted">Deadline reminders, status changes, extension decisions and alerts.</p></div>
+  {% if unread_count %}<form method="post">{{ csrf() }}<button class="btn secondary" type="submit">Mark all as read</button></form>{% endif %}</div>
+<div class="panel table-wrap"><table>
+  <thead><tr><th>When</th><th>Type</th><th>Message</th></tr></thead>
+  {% for n in items %}<tr><td class="num">{{ n.sent_on.strftime('%d %b %Y %H:%M') }}</td>
+    <td><span class="badge neutral">{{ n.type }}</span></td><td>{% if not n.is_read %}<strong>{{ n.message }}</strong>{% else %}{{ n.message }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="3" class="empty">No notifications yet. Reminders appear here when a deadline is within 7 days.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

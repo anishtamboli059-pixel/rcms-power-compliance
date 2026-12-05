@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Requirements &amp; rules{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Requirements &amp; rules</h1><p class="muted">Each requirement carries the validation rules the rule engine applies to submissions.</p></div>
+  {% if not req %}<div class="tabs" role="group" aria-label="Filter">
+    {% for v in ['Active','Archived','All'] %}<a href="{{ url_for('official.requirements', show=v) }}" style="text-decoration:none"><button type="button" aria-pressed="{{ 'true' if show == v else 'false' }}">{{ v }}</button></a>{% endfor %}</div>{% endif %}</div>
+
+{% if not req %}
+<div class="panel table-wrap"><table>
+  <thead><tr><th>Code</th><th>Title</th><th>Applies to</th><th>Frequency</th><th>Period</th><th>Due</th><th>Rules</th><th></th></tr></thead>
+  {% for r in items %}<tr><td><strong>{{ r.code }}</strong></td><td>{{ r.title }}</td><td>{{ r.applicable_category }}</td><td>{{ r.frequency }}</td><td>{{ r.period_label }}</td>
+    <td class="num">{{ r.due_date and r.due_date.strftime('%d %b %Y') }}</td>
+    <td class="muted">{{ r.rules.get('mandatory_fields', [])|length }} required, {{ r.rules.get('types', {})|length }} typed</td>
+    <td style="white-space:nowrap"><a class="btn secondary small" href="{{ url_for('official.edit_requirement', req_id=r.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('official.archive_requirement', req_id=r.id) }}" style="display:inline">{{ csrf() }}<button class="btn small danger" type="submit">{{ 'Restore' if r.status == 'Archived' else 'Archive' }}</button></form></td></tr>
+  {% else %}<tr><td colspan="8" class="empty">No requirements in this view.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+<form class="panel" method="post">{{ csrf() }}
+  <h2>{{ 'Edit ' + req.code if req else 'Add a requirement' }}</h2>
+  <div class="grid-form">
+    <div><label for="code">Code</label><input id="code" name="code" required value="{{ req.code if req }}"></div>
+    <div style="grid-column: span 2"><label for="title">Title</label><input id="title" name="title" required value="{{ req.title if req }}"></div>
+    <div><label for="frequency">Frequency</label><select id="frequency" name="frequency">{% for f in frequencies %}<option {{ 'selected' if req and req.frequency == f }}>{{ f }}</option>{% endfor %}</select></div>
+    <div><label for="period_label">Current period label</label><input id="period_label" name="period_label" placeholder="2026-Q4" value="{{ req.period_label if req }}"></div>
+    <div><label for="due_date">Due date</label><input id="due_date" name="due_date" type="date" required value="{{ req and req.due_date and req.due_date.strftime('%Y-%m-%d') }}"></div>
+  </div>
+  <div style="margin-top:.85rem"><label>Applicable to</label><div class="checks">
+    {% for c in categories %}<label><input type="checkbox" name="categories" value="{{ c }}" {{ 'checked' if req and c in (req.applicable_category or '').split(',') }}> {{ c }}</label>{% endfor %}
+    <span class="hint">Leave all unticked for every category.</span></div></div>
+  <div style="margin-top:.85rem"><label for="description">Description</label><input id="description" name="description" value="{{ req.description if req and req.description }}"></div>
+
+  <h2 style="margin-top:1.25rem">Validation rules</h2>
+  <div class="grid-2">
+    <div><label for="mandatory">Mandatory fields (comma separated)</label><textarea id="mandatory" name="mandatory" placeholder="plant_id, month, generation_mwh">{{ form.mandatory }}</textarea></div>
+    <div><label for="types">Field types (one per line)</label><textarea id="types" name="types" placeholder="generation_mwh: number">{{ form.types }}</textarea>
+      <div class="hint">text, number, integer, date (YYYY-MM-DD), month (YYYY-MM), email</div></div>
+    <div><label for="ranges">Numeric ranges (one per line)</label><textarea id="ranges" name="ranges" placeholder="plant_load_factor: 0 - 100">{{ form.ranges }}</textarea></div>
+    <div><label for="allowed">Allowed values (one per line)</label><textarea id="allowed" name="allowed" placeholder="fuel_type: Coal | Gas | Solar">{{ form.allowed }}</textarea></div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">{{ 'Save changes' if req else 'Add requirement' }}</button>
+    {% if req %}<a class="btn secondary" href="{{ url_for('official.requirements') }}">Cancel</a>{% endif %}</div>
+</form>
+{% endblock %}

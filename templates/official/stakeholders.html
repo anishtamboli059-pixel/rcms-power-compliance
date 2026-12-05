@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Stakeholders{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Stakeholders</h1><p class="muted">Registered utilities and organisations that submit compliance data.</p></div></div>
+<div class="panel table-wrap"><table>
+  <thead><tr><th>Name</th><th>Reg. no.</th><th>Category</th><th>Region</th><th>Contact</th><th>Status</th></tr></thead>
+  {% for s in items %}<tr><td>{{ s.name }}</td><td class="num">{{ s.reg_no }}</td><td>{{ s.category }}</td><td>{{ s.region }}</td><td>{{ s.email }}</td><td><span class="badge neutral">{{ s.status }}</span></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No stakeholders yet. Add the first one below.</td></tr>{% endfor %}
+</table></div>
+<form class="panel" method="post">{{ csrf() }}
+  <h2>Register a stakeholder</h2>
+  <div class="grid-form">
+    <div><label for="name">Organisation name</label><input id="name" name="name" required></div>
+    <div><label for="reg_no">Registration number</label><input id="reg_no" name="reg_no" required></div>
+    <div><label for="category">Category</label><select id="category" name="category" required>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div><label for="region">Region / State</label><input id="region" name="region"></div>
+    <div><label for="contact_person">Contact person</label><input id="contact_person" name="contact_person"></div>
+    <div><label for="email">E-mail (also the login id)</label><input id="email" name="email" type="email" required></div>
+    <div><label for="mobile">Mobile</label><input id="mobile" name="mobile" pattern="[0-9+ -]{8,15}"></div>
+    <div><label for="address">Address</label><input id="address" name="address"></div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Register and create login</button><span class="hint">A temporary password is shown once after saving.</span></div>
+</form>
+{% endblock %}

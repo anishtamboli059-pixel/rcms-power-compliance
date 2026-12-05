@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Extension requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Extension requests</h1><p class="muted">Approving adds 7 days to that stakeholder's due date; statuses are recomputed immediately.</p></div></div>
+<form method="post" class="panel">{{ csrf() }}<h2>Waiting for a decision</h2>
+  <div class="table-wrap"><table><thead><tr><th></th><th>Stakeholder</th><th>Requirement</th><th>Reason</th><th>Requested</th></tr></thead>
+  {% for e in pending %}<tr><td><input type="checkbox" name="ids" value="{{ e.id }}" aria-label="Select request {{ e.id }}"></td><td>{{ e.stakeholder.name }}</td><td>{{ e.requirement.code }}</td><td>{{ e.reason }}</td><td class="num">{{ e.requested_on.strftime('%d %b') }}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No open requests.</td></tr>{% endfor %}</table></div>
+  {% if pending %}<div class="actions"><button class="btn" name="action" value="approve">Approve selected</button><button class="btn danger" name="action" value="reject">Reject selected</button></div>{% endif %}</form>
+<div class="panel table-wrap"><h2>Recent decisions</h2><table><thead><tr><th>Stakeholder</th><th>Requirement</th><th>Decision</th><th>New due date</th></tr></thead>
+  {% for e in history %}<tr><td>{{ e.stakeholder.name }}</td><td>{{ e.requirement.code }}</td><td><span class="badge neutral">{{ e.status }}</span></td><td class="num">{{ e.new_due_date and e.new_due_date.strftime('%d %b %Y') or '-' }}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No decisions yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

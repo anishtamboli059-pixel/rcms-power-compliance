@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Extension requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Extension requests</h1><p class="muted">You can ask for more time only within {{ days }} days of a due date, for requirements still pending.</p></div></div>
+<div class="panel table-wrap"><h2>Request an extension</h2><table><thead><tr><th>Requirement</th><th>Due</th><th>Request</th></tr></thead>
+  {% for req, due, can in rows %}<tr><td>{{ req.code }}<div class="hint">{{ req.title }}</div></td><td class="num">{{ due.strftime('%d %b %Y') }}</td>
+    <td>{% if can %}<form method="post" class="filters">{{ csrf() }}<input type="hidden" name="requirement_id" value="{{ req.id }}">
+      <div><input name="reason" maxlength="255" placeholder="Reason" required aria-label="Reason for {{ req.code }}"></div><div style="flex:0"><button class="btn small" type="submit">Request</button></div></form>
+      {% else %}<span class="muted">Not eligible yet</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="3" class="empty">No pending requirements.</td></tr>{% endfor %}</table></div>
+<div class="panel table-wrap"><h2>My requests</h2><table><thead><tr><th>Requirement</th><th>Reason</th><th>Status</th><th>New due date</th></tr></thead>
+  {% for e in mine %}<tr><td>{{ e.requirement.code }}</td><td>{{ e.reason }}</td><td><span class="badge neutral">{{ e.status }}</span></td><td class="num">{{ e.new_due_date and e.new_due_date.strftime('%d %b %Y') or '-' }}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No requests yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

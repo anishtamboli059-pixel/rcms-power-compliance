@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Submit data{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Submit compliance data</h1><p class="muted">Validate first to see missing fields and format errors, then submit. Accepted files: Excel (.xlsx), CSV, JSON &middot; max 5 MB.</p></div></div>
+<form class="panel" id="submitForm" method="post" enctype="multipart/form-data" action="{{ url_for('stakeholder.submit') }}"
+      data-validate-url="{{ url_for('stakeholder.validate') }}" data-schema-url="{{ url_for('stakeholder.requirement_schema', req_id=0) }}">
+  {{ csrf() }}<input type="hidden" name="mode" id="mode" value="form">
+  <div class="grid-form">
+    <div><label for="requirement_id">Requirement</label><select id="requirement_id" name="requirement_id" required>
+      <option value="">Choose...</option>{% for r in reqs %}<option value="{{ r.id }}" {{ 'selected' if selected == r.id }}>{{ r.code }} &ndash; {{ r.title }}</option>{% endfor %}</select></div>
+    <div><label for="period">Reporting period</label><input id="period" name="period" required maxlength="30" value="{{ period }}"><div class="hint" id="dueHint"></div></div>
+  </div>
+  <div style="margin-top:1.25rem"><div class="tabs" role="group" aria-label="Submission method">
+    <button type="button" data-mode="form" aria-pressed="true">Enter in portal</button>
+    <button type="button" data-mode="file" aria-pressed="false">Upload file</button></div></div>
+
+  <div id="formPane"><p class="muted" id="formEmpty">Choose a requirement to see its fields.</p><div class="grid-form" id="fields"></div></div>
+  <div id="filePane" class="hidden"><label for="file">Excel, CSV or JSON file</label><input id="file" name="file" type="file" accept=".csv,.xlsx,.json">
+    <p class="hint">Column names are matched ignoring case and spaces, e.g. "Plant ID" = plant_id.</p></div>
+
+  <div class="actions"><button class="btn secondary" type="button" id="validateBtn">Validate</button>
+    <button class="btn" type="submit" id="submitBtn">Submit</button><span class="hint" id="validateHint"></span></div>
+
+  <div class="vsummary" id="vsummary" role="status" aria-live="polite"></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/submit.js') }}"></script>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}User accounts{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>User accounts</h1><p class="muted">Create Official and Admin accounts, deactivate users, and unlock locked accounts.</p></div>
+  <form class="filters" method="get"><div><label for="q" class="muted">Search</label><input id="q" name="q" value="{{ q }}" placeholder="Name or e-mail"></div><div style="flex:0"><button class="btn secondary" type="submit">Search</button></div></form></div>
+<div class="panel table-wrap"><table><thead><tr><th>Name</th><th>E-mail</th><th>Role</th><th>Status</th><th></th></tr></thead>
+  {% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.username }}</td><td>{{ u.role.name }}</td>
+    <td><span class="badge {{ 'compliant' if u.status == 'Active' else 'non-compliant' }}">{{ u.status }}</span>{% if u.locked_until and u.is_locked() %}<div class="hint">until {{ u.locked_until.strftime('%d %b %H:%M') }}</div>{% endif %}</td>
+    <td><form method="post" action="{{ url_for('admin.toggle', user_id=u.id) }}">{{ csrf() }}<button class="btn small secondary" type="submit">{{ 'Deactivate' if u.status == 'Active' else 'Activate / unlock' }}</button></form></td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No users match.</td></tr>{% endfor %}</table></div>
+<form class="panel" method="post">{{ csrf() }}<h2>Create a user</h2>
+  <div class="grid-form">
+    <div><label for="name">Full name</label><input id="name" name="name" required></div>
+    <div><label for="email">E-mail (login id)</label><input id="email" name="email" type="email" required></div>
+    <div><label for="role">Role</label><select id="role" name="role"><option>Official</option><option>Admin</option></select></div>
+    <div><label for="designation">Designation (officials)</label><input id="designation" name="designation"></div></div>
+  <div class="actions"><button class="btn" type="submit">Create user</button><span class="hint">A temporary password is shown once.</span></div></form>
+{% endblock %}

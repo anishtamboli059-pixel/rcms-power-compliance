@@ -1,0 +1,21 @@
+{% macro badge(status) -%}
+<span class="badge {{ status|lower }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{# Stacked proportion bar + three counts: the dashboard's signature element #}
+{% macro position(counts, pct, total) -%}
+<div class="position-bar" role="img" aria-label="Compliant {{ counts['Compliant'] }}, Pending {{ counts['Pending'] }}, Non-Compliant {{ counts['Non-Compliant'] }}">
+  {% for s in ['Compliant','Pending','Non-Compliant'] %}
+    {% if counts[s] %}<div class="seg-{{ s|lower }}" style="flex-basis: {{ pct[s] }}%" title="{{ s }}: {{ counts[s] }}"></div>{% endif %}
+  {% endfor %}
+</div>
+<div class="legend">
+  {% for s in ['Compliant','Pending','Non-Compliant'] %}
+  <div class="l-{{ s|lower }}"><div class="n num">{{ counts[s] }}</div><div class="l">{{ s }}{% if total %} &middot; {{ pct[s] }}%{% endif %}</div></div>
+  {% endfor %}
+</div>
+{%- endmacro %}

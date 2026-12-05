@@ -1,0 +1,6 @@
+Plant ID,Month,Fuel Type,Generation MWh,Plant Load Factor,Contact Email
+PLT-001,2026-09,Coal,12450.5,78.2,ops@sunrise-power.in
+,2026-09,Gas,8200,64.5,gas@sunrise-power.in
+PLT-003,Sept 2026,Solar,abc,22.1,solar@sunrise-power.in
+PLT-004,2026-09,Nuclear,5400,155,not-an-email
+PLT-005,2026-09,Wind,,40,wind@sunrise-power.in
